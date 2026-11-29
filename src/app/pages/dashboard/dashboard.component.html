@@ -1,0 +1,68 @@
+@if (dash(); as d) {
+  <section class="head">
+    <div class="container">
+      <a routerLink="/" fragment="paneles" class="back">← Volver a los paneles</a>
+      <div class="title-row">
+        <div>
+          <div class="meta">
+            <span class="chip" [class.accent]="d.tool !== 'HTML + IA'" [class.good]="d.tool === 'HTML + IA'">{{ d.tool }}</span>
+            <span class="muted small">{{ d.area }}</span>
+          </div>
+          <h1>{{ d.title }}</h1>
+          <p class="muted lead">{{ d.summary }}</p>
+        </div>
+      </div>
+      <div class="notice">
+        <span aria-hidden="true">🔒</span>
+        <span>Vista previa con <b>datos ficticios</b>. Las cifras, productos y clientes no corresponden a ninguna empresa real.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="container body">
+    <div class="kpis">
+      @for (k of d.kpis; track k.label) {
+        <div class="kpi card" [class]="k.tone ?? 'neutral'">
+          <span class="muted small">{{ k.label }}</span>
+          <strong class="num">{{ k.value }}</strong>
+          @if (k.delta) { <span class="delta">{{ k.delta }}</span> }
+        </div>
+      }
+    </div>
+
+    <div class="widgets">
+      @for (w of d.widgets; track w.title) {
+        <app-widget [widget]="w" [class.wide]="w.span === 2" />
+      }
+    </div>
+
+    <div class="story">
+      <div class="card block">
+        <h2>Qué problema resuelve</h2>
+        <p>{{ d.problem }}</p>
+        <h3>Fuentes de datos</h3>
+        <ul>
+          @for (s of d.sources; track s) { <li>{{ s }}</li> }
+        </ul>
+        <div class="stack">
+          @for (s of d.stack; track s) { <span class="chip">{{ s }}</span> }
+        </div>
+      </div>
+      <div class="card block">
+        <h2>Qué construí</h2>
+        <ul class="check">
+          @for (f of d.features; track f) { <li>{{ f }}</li> }
+        </ul>
+      </div>
+    </div>
+
+    <nav class="pager" aria-label="Otros paneles">
+      <a class="card" [routerLink]="['/panel', prev().id]">
+        <span class="muted small">← Anterior</span><strong>{{ prev().title }}</strong>
+      </a>
+      <a class="card r" [routerLink]="['/panel', next().id]">
+        <span class="muted small">Siguiente →</span><strong>{{ next().title }}</strong>
+      </a>
+    </nav>
+  </section>
+}

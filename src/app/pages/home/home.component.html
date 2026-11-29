@@ -1,0 +1,256 @@
+<!-- ───── Hero ───── -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-text">
+      <span class="eyebrow">Portafolio · Datos, BI y automatización</span>
+      <h1>{{ profile.name }}</h1>
+      <p class="role">{{ profile.role }}</p>
+      <p class="pitch">{{ profile.pitch }}</p>
+      <div class="cta">
+        <a class="btn primary" routerLink="/" fragment="paneles">Ver paneles</a>
+        <a class="btn" routerLink="/" fragment="contacto">Contactar</a>
+      </div>
+      <div class="tags">
+        <span class="chip">SQL</span><span class="chip">Google BigQuery</span><span class="chip">Looker Studio</span>
+        <span class="chip">Power BI</span><span class="chip">Python</span><span class="chip">Angular</span>
+        <span class="chip">Django</span><span class="chip">MongoDB</span>
+      </div>
+    </div>
+
+    <a class="hero-card card" [routerLink]="['/panel', hero.id]" aria-label="Abrir vista previa del panel de ventas">
+      <div class="hc-top">
+        <span class="chip accent">{{ hero.tool }}</span>
+        <span class="muted small">Vista previa · datos ficticios</span>
+      </div>
+      <h3>{{ hero.title }}</h3>
+      <div class="hc-kpis">
+        @for (k of hero.kpis.slice(0, 3); track k.label) {
+          <div>
+            <span class="muted small">{{ k.label }}</span>
+            <strong class="num">{{ k.value }}</strong>
+            @if (k.delta) { <span class="delta" [class]="k.tone">{{ k.delta }}</span> }
+          </div>
+        }
+      </div>
+      <app-sparkline class="hc-spark" [values]="hero.thumb" />
+      <span class="hc-open">Abrir panel →</span>
+    </a>
+  </div>
+</section>
+
+<!-- ───── Sobre mí ───── -->
+<section class="section about">
+  <div class="container about-grid">
+    <div class="section-head">
+      <span class="eyebrow">Sobre mí</span>
+      <h2>De los datos crudos a decisiones del negocio</h2>
+    </div>
+    <div class="about-text">
+      @for (p of profile.about; track $index) { <p>{{ p }}</p> }
+    </div>
+  </div>
+</section>
+
+<!-- ───── Paneles ───── -->
+<section class="section alt" id="paneles">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Paneles y dashboards</span>
+      <h2>Vista previa de paneles que he construido</h2>
+      <p class="muted">Cada panel se puede abrir e interactuar: pasa el mouse por los gráficos, oculta series desde la leyenda y ordena las tablas.</p>
+    </div>
+
+    <div class="notice">
+      <span aria-hidden="true">🔒</span>
+      <span>
+        <b>Datos 100% ficticios.</b> Para proteger la información de la empresa, todas las cifras se generaron al azar y los productos,
+        laboratorios, cadenas y clientes llevan nombres genéricos. Lo que se muestra es la estructura, las métricas y la forma de navegar de cada panel.
+      </span>
+    </div>
+
+    <div class="filters" role="tablist" aria-label="Filtrar por herramienta">
+      @for (t of tools; track t) {
+        <button type="button" role="tab" [attr.aria-selected]="tool() === t" [class.on]="tool() === t" (click)="tool.set(t)">{{ t }}</button>
+      }
+    </div>
+
+    <div class="dash-grid">
+      @for (d of filtered(); track d.id) {
+        <a class="dash card" [routerLink]="['/panel', d.id]">
+          <div class="dash-thumb">
+            <app-sparkline [values]="d.thumb" />
+          </div>
+          <div class="dash-body">
+            <div class="dash-meta">
+              <span class="chip" [class.accent]="d.tool !== 'HTML + IA'" [class.good]="d.tool === 'HTML + IA'">{{ d.tool }}</span>
+              <span class="muted small">{{ d.area }}</span>
+            </div>
+            <h3>{{ d.title }}</h3>
+            <p class="muted">{{ d.summary }}</p>
+            <div class="stack">
+              @for (s of d.stack; track s) { <span class="chip">{{ s }}</span> }
+            </div>
+            <span class="open">Ver vista previa →</span>
+          </div>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ───── SQL ───── -->
+<section class="section" id="sql">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">SQL · Google BigQuery</span>
+      <h2>Consultas que hay detrás de los paneles</h2>
+      <p class="muted">Ejemplos reescritos con nombres genéricos de proyecto, datasets y tablas. Muestran cómo resuelvo los cálculos en BigQuery:
+        CTE, funciones de ventana, QUALIFY, MERGE incremental y manejo de fechas.</p>
+    </div>
+
+    <div class="sql-grid">
+      <div class="sql-list" role="tablist" aria-label="Consultas de ejemplo">
+        @for (s of samples; track s.id) {
+          <button type="button" role="tab" [attr.aria-selected]="sqlId() === s.id" [class.on]="sqlId() === s.id" (click)="sqlId.set(s.id)">
+            <strong>{{ s.title }}</strong>
+            <span class="muted small">{{ s.concepts.join(' · ') }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="sql-view card">
+        <div class="sql-head">
+          <div>
+            <h3>{{ sample().title }}</h3>
+            <p class="muted small">{{ sample().why }}</p>
+          </div>
+          <button class="btn copy" type="button" (click)="copy()">{{ copied() ? '¡Copiado!' : 'Copiar' }}</button>
+        </div>
+        <pre class="code"><code [innerHTML]="sample().sql | sqlHighlight"></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───── Desarrollo web ───── -->
+<section class="section alt" id="web">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Proyectos</span>
+      <h2>Automatización y desarrollo web</h2>
+      <p class="muted">Automatizaciones e integraciones de datos que desarrollé en el trabajo, y aplicaciones web personales con Angular, Django y MongoDB.
+        Este portafolio también es uno: Angular, sin base de datos, desplegado en Vercel.</p>
+    </div>
+
+    @for (g of projectGroups; track g.title) {
+    <div class="group-head">
+      <h3>{{ g.title }}</h3>
+      <span class="muted small">{{ g.note }}</span>
+    </div>
+    <div class="web-grid">
+      @for (p of g.items; track p.name) {
+        <article class="web card">
+          <div class="browser" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <em>{{ p.url ? p.url.replace('https://', '').split('/')[0] : p.kind }}</em>
+          </div>
+          <div class="web-body">
+            <span class="eyebrow">{{ p.kind }}</span>
+            <div class="web-title">
+              <h3>{{ p.name }}</h3>
+              <span class="chip" [class.good]="p.status === 'live'" [class.warn]="p.status === 'paused'"
+                [class.accent]="p.status === 'internal'">{{ p.statusText }}</span>
+            </div>
+            <p>{{ p.description }}</p>
+            <ul>
+              @for (h of p.highlights; track h) { <li>{{ h }}</li> }
+            </ul>
+            @if (p.challenges) {
+              <div class="challenges">
+                <strong>Desafíos que resolví</strong>
+                <ul>
+                  @for (c of p.challenges; track c) { <li>{{ c }}</li> }
+                </ul>
+              </div>
+            }
+            @if (p.next) { <p class="next">{{ p.next }}</p> }
+            <div class="stack">
+              @for (s of p.stack; track s) { <span class="chip">{{ s }}</span> }
+            </div>
+            @if (p.url) {
+              <a class="btn" [href]="p.url" target="_blank" rel="noopener">Ver sitio ↗</a>
+            }
+          </div>
+        </article>
+      }
+    </div>
+    }
+  </div>
+</section>
+
+<!-- ───── Experiencia y habilidades ───── -->
+<section class="section" id="experiencia">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Experiencia</span>
+      <h2>Trayectoria</h2>
+    </div>
+
+    <div class="exp-grid">
+      <ol class="timeline">
+        @for (e of experience; track e.role) {
+          <li>
+            <div class="t-head">
+              <h3>{{ e.role }}</h3>
+              <span class="muted small">{{ e.period }}</span>
+            </div>
+            <p class="company">{{ e.company }}</p>
+            <ul>
+              @for (p of e.points; track p) { <li>{{ p }}</li> }
+            </ul>
+          </li>
+        }
+      </ol>
+
+      <aside>
+        <div class="card side">
+          <h3>Habilidades</h3>
+          @for (g of skills; track g.group) {
+            <div class="skill-group">
+              <span class="muted small">{{ g.group }}</span>
+              <div class="stack">
+                @for (s of g.items; track s) { <span class="chip">{{ s }}</span> }
+              </div>
+            </div>
+          }
+        </div>
+        <div class="card side">
+          <h3>Formación y certificaciones</h3>
+          <ul class="edu">
+            @for (e of education; track e.title) {
+              <li><strong>{{ e.title }}</strong><span class="muted small">{{ e.org }} · {{ e.period }}</span></li>
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ───── Contacto ───── -->
+<section class="section alt" id="contacto">
+  <div class="container">
+    <div class="contact card">
+      <div>
+        <span class="eyebrow">Contacto</span>
+        <h2>¿Conversamos?</h2>
+        <p class="muted">Estoy abierto a oportunidades en análisis de datos, BI y desarrollo web. {{ profile.location }}.</p>
+      </div>
+      <div class="contact-links">
+        <a class="btn primary" [href]="'mailto:' + profile.email">{{ profile.email }}</a>
+        <a class="btn" [href]="profile.linkedin" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="btn" [href]="profile.github" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
